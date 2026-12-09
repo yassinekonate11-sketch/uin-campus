@@ -7,29 +7,19 @@
 
 namespace uin {
 
-Etudiant::Etudiant(Identite identite) : identite_(std::move(identite))
+Etudiant::Etudiant(Identite identite)
+    : Personne{EtatCivil{.nom = std::move(identite.nom), .prenom = std::move(identite.prenom)}},
+      matricule_{std::move(identite.matricule)}
 {
-    if (identite_.matricule.empty()) {
-        throw std::invalid_argument("Etudiant : le matricule est obligatoire");
-    }
-    if (identite_.nom.empty() || identite_.prenom.empty()) {
-        throw std::invalid_argument(std::format(
-            "Etudiant {} : le nom et le prénom sont obligatoires", identite_.matricule));
-    }
+    verifierNonVide(matricule_, "Le matricule");
 }
 
-// Constructeur à liste
 Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats)
-    : Etudiant(std::move(identite)) // Délégation pour vérifier l'identité
+    : Etudiant(std::move(identite))
 {
     for (const auto& [ue, note] : resultats) {
-        enregistrerResultat(ue, note); // Préserve l'invariant
+        enregistrerResultat(ue, note);
     }
-}
-
-std::string Etudiant::nomComplet() const
-{
-    return std::format("{} {}", identite_.prenom, identite_.nom);
 }
 
 void Etudiant::enregistrerResultat(const UE& ue, Note note)

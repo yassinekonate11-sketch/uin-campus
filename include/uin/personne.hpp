@@ -1,0 +1,39 @@
+#pragma once
+
+#include <string>
+#include <string_view>
+
+namespace uin {
+
+/// État civil commun à toutes les personnes (agrégat).
+struct EtatCivil {
+    std::string nom;
+    std::string prenom;
+};
+
+/// Classe de base de toutes les personnes de l'université.
+/// Invariants : nom et prénom non vides.
+/// Ne s'instancie pas seule : constructeurs et destructeur protégés.
+class Personne {
+public:
+    [[nodiscard]] const std::string& nom() const { return etatCivil_.nom; }
+    [[nodiscard]] const std::string& prenom() const { return etatCivil_.prenom; }
+    [[nodiscard]] std::string nomComplet() const;
+
+protected:
+    /// @throws std::invalid_argument si le nom ou le prénom est vide
+    explicit Personne(EtatCivil etatCivil);
+    ~Personne() = default;
+    Personne(const Personne&) = default;
+    Personne& operator=(const Personne&) = default;
+    Personne(Personne&&) noexcept = default;
+    Personne& operator=(Personne&&) noexcept = default;
+
+    /// @throws std::invalid_argument si la valeur est vide
+    static void verifierNonVide(std::string_view valeur, std::string_view description);
+
+private:
+    EtatCivil etatCivil_;
+};
+
+} // namespace uin

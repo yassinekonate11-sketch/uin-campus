@@ -1,6 +1,7 @@
 #pragma once
 
 #include "uin/note.hpp"
+#include "uin/personne.hpp"
 #include "uin/regles.hpp"
 #include "uin/ue.hpp"
 
@@ -17,26 +18,20 @@ struct Identite {
     std::string prenom;
 };
 
-/// Note obtenue par un étudiant dans une UE.
 struct ResultatUE {
     UE ue;
     Note note;
 };
 
-/// Étudiant inscrit à l'UIN.
-class Etudiant {
+/// Étudiant inscrit à l'UIN (hérite de Personne).
+class Etudiant : public Personne {
 public:
-    /// @throws std::invalid_argument si l'identité est invalide
     explicit Etudiant(Identite identite);
-
-    /// Étudiant et ses premiers résultats.
-    /// @throws std::invalid_argument si l'identité est invalide
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
-    [[nodiscard]] const std::string& matricule() const { return identite_.matricule; }
-    [[nodiscard]] const std::string& nom() const { return identite_.nom; }
-    [[nodiscard]] const std::string& prenom() const { return identite_.prenom; }
-    [[nodiscard]] std::string nomComplet() const;
+    [[nodiscard]] const std::string& matricule() const { return matricule_; }
+    
+    // nom(), prenom(), nomComplet() sont hérités de Personne !
 
     void enregistrerResultat(const UE& ue, Note note);
 
@@ -49,7 +44,7 @@ public:
     [[nodiscard]] Mention mention() const;
 
 private:
-    Identite identite_;
+    std::string matricule_;
     std::vector<ResultatUE> resultats_;
 };
 
