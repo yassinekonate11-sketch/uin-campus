@@ -18,9 +18,10 @@ class Enseignant : public Personne {
 public:
     Enseignant(EtatCivil etatCivil, Grade grade, std::string specialite);
 
+    [[nodiscard]] std::string_view statut() const override { return "Enseignant"; }
     [[nodiscard]] Grade grade() const { return grade_; }
     [[nodiscard]] const std::string& specialite() const { return specialite_; }
-    [[nodiscard]] std::string nomComplet() const;
+    [[nodiscard]] std::string nomComplet() const override;
 
     void attribuerUE(std::string codeUE);
     [[nodiscard]] bool assure(std::string_view codeUE) const;
@@ -34,7 +35,6 @@ private:
 
 } // namespace uin
 
-// Permet d'afficher le Grade facilement
 template <>
 struct std::formatter<uin::Grade> : std::formatter<std::string_view> {
     auto format(uin::Grade grade, std::format_context& ctx) const

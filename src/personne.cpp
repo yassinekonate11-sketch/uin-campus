@@ -1,10 +1,15 @@
 #include "uin/personne.hpp"
-
 #include <format>
 #include <stdexcept>
 #include <utility>
+#include <type_traits>
 
 namespace uin {
+
+// Vérifications à la compilation (demandées par le cours)
+static_assert(std::is_abstract_v<Personne>);
+static_assert(std::has_virtual_destructor_v<Personne>);
+static_assert(!std::is_copy_constructible_v<Personne>);
 
 Personne::Personne(EtatCivil etatCivil) : etatCivil_{std::move(etatCivil)}
 {

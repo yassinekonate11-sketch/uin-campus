@@ -11,7 +11,6 @@
 
 namespace uin {
 
-/// Identité civile d'un étudiant.
 struct Identite {
     std::string matricule;
     std::string nom;
@@ -23,18 +22,16 @@ struct ResultatUE {
     Note note;
 };
 
-/// Étudiant inscrit à l'UIN (hérite de Personne).
+/// Étudiant inscrit à l'UIN.
 class Etudiant : public Personne {
 public:
     explicit Etudiant(Identite identite);
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
+    [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
     [[nodiscard]] const std::string& matricule() const { return matricule_; }
     
-    // nom(), prenom(), nomComplet() sont hérités de Personne !
-
     void enregistrerResultat(const UE& ue, Note note);
-
     [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }
     [[nodiscard]] bool aDesResultats() const { return !resultats_.empty(); }
 

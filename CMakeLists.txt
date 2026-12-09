@@ -9,7 +9,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(UIN_ACTIVER_SANITIZERS "Activer AddressSanitizer et UBSan" OFF)
 
-# Options communes à toutes les cibles
 add_library(uincampus_options INTERFACE)
 target_compile_features(uincampus_options INTERFACE cxx_std_23)
 
@@ -27,7 +26,6 @@ if(UIN_ACTIVER_SANITIZERS AND NOT MSVC)
         -fsanitize=address,undefined)
 endif()
 
-# Bibliothèque métier (On ajoute les 3 nouveaux fichiers ici !)
 add_library(uincampus_core
     src/version.cpp
     src/regles.cpp
@@ -39,11 +37,12 @@ add_library(uincampus_core
     src/personne.cpp
     src/enseignant.cpp
     src/administratif.cpp
+    src/evaluation.cpp
 )
+
 target_include_directories(uincampus_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_definitions(uincampus_core PRIVATE UIN_VERSION="${PROJECT_VERSION}")
 target_link_libraries(uincampus_core PRIVATE uincampus_options)
 
-# Application
 add_executable(uin-campus app/main.cpp)
 target_link_libraries(uin-campus PRIVATE uincampus_core uincampus_options)

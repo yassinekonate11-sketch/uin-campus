@@ -1,38 +1,62 @@
-#include "uin/administratif.hpp"
-#include "uin/enseignant.hpp"
+#include "uin/personne.hpp"
 #include "uin/etudiant.hpp"
-#include <print>
+#include "uin/enseignant.hpp"
+#include "uin/administratif.hpp"
+#include "uin/evaluation.hpp"
+#include "uin/version.hpp"
 
-void afficherSignataire(std::string_view role, const uin::Personne& personne)
+#include <array>
+#include <iostream>
+#include <memory>
+#include <print>
+#include <vector>
+
+namespace {
+
+void afficherAnnuaire(const std::vector<std::unique_ptr<uin::Personne>>& personnes)
 {
-    // Attention : ici, c'est Personne::nomComplet() qui est appelée
-    std::println("{:<26} {}", role, personne.nomComplet());
+    std::println("\n--- Annuaire de l'UIN ---");
+    for (const auto& p : personnes) {
+        std::println("[{:<20}] {}", p->statut(), p->nomComplet());
+    }
 }
+
+} // namespace
 
 int main()
 {
-    const uin::Etudiant etudiant{{"UIN-2026-001", "Konaté", "Yassine"}};
-    
-    const uin::Enseignant responsable{
-        uin::EtatCivil{.nom = "Garba", .prenom = "Ibrahim"}, 
-        uin::Grade::MaitreAssistant, 
-        "Informatique"
-    };
-    
-    const uin::Administratif agent{
-        uin::EtatCivil{.nom = "Souley", .prenom = "Aïcha"}, 
-        "Scolarité", 
-        "Chef de service"
-    };
+    std::println("UIN-Campus {} - Test du Polymorphisme\n", uin::version());
 
-    std::println("--- Test de l'héritage ---");
-    std::println("Étudiant : {}", etudiant.nomComplet());
-    std::println("Enseignant (direct) : {}", responsable.nomComplet()); // Affiche "Dr Ibrahim Garba"
-    std::println("Agent (direct) : {}", agent.nomComplet());
-
-    std::println("\n--- Test du signataire (masquage) ---");
-    afficherSignataire("Visa du responsable :", responsable); // Va afficher "Ibrahim Garba" SANS le "Dr" (c'est le problème du 12.20.8)
-    afficherSignataire("Établi par :", agent);
+    std::vector<std::unique_ptr<uin::Personne>> personnes;
     
+    personnes.push_back(std::make_unique<uin::Etudiant>(
+        uin::Identite{"UIN-2026-001", "Konaté", "Yassine"}));
+        
+    personnes.push_back(std::make_unique<uin::Enseignant>(
+        uin::EtatCivil{"Garba", "Ibrahim"}, uin::Grade::MaitreAssistant, "Informatique"));
+        
+    personnes.push_back(std::make_unique<uin::Administratif>(
+        uin::EtatCivil{"Souley", "Aïcha"}, "Scolarité", "Chef de service"));
+
+    afficherAnnuaire(personnes);
+
+    std::println("\n--- Modes d'évaluation ---");
+    
+    const uin::ExamenSeul examen;
+    const uin::ControleContinuEtExamen ccExamen{0.4};
+    const uin::MoyenneDesDevoirs devoirs{3};
+
+    const uin::Note note1{12.0};
+    const uin::Note note2{16.0};
+    const uin::Note note3{15.0};
+
+    std::array<uin::Note, 1> notesExamen{note1};
+    std::array<uin::Note, 2> notesCC{note1, note2};
+    std::array<uin::Note, 3> notesDevoirs{note1, note2, note3};
+
+    std::println("{} : {:.2f}", examen.description(), examen.noteFinale(notesExamen).valeur());
+    std::println("{} : {:.2f}", ccExamen.description(), ccExamen.noteFinale(notesCC).valeur());
+    std::println("{} : {:.2f}", devoirs.description(), devoirs.noteFinale(notesDevoirs).valeur());
+
     return 0;
 }
